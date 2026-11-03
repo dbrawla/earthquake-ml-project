@@ -28,3 +28,6 @@ def main() -> None:
     final_df.to_csv(OUT_FILE, index=False)
     print("Saved:", OUT_FILE, "| rows:", len(final_df))
 
+
+if __name__ == "__main__":
+    main()

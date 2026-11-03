@@ -23,3 +23,6 @@ def main() -> None:
         print("RUNNING:", step)
         print("==============================")
         subprocess.check_call([sys.executable, step])
+
+if __name__ == "__main__":
+    main()
