@@ -1,50 +1,57 @@
-# Earthquake Risk & Depth Visualizer + Predictor
+# QuakeWatch: Earthquake Risk Prediction + Live Monitoring
 
-## What This Project Does
+**Live demo:** https://quakewatch.streamlit.app
 
-- Downloads and preprocesses historical earthquake data
-- Builds grid-based monthly features and labels
-- Trains Random Forest models for probability prediction and magnitude classification
-- Generates predictions for the latest available month and evaluates performance
+QuakeWatch forecasts which regions of the world are at risk of a major earthquake (magnitude 7.0+) in the next month, and overlays live earthquakes from the last 48 hours. Built by Team 12 for the UC Davis Machine Learning Student Network (MLSN) showcase, Winter 2026.
 
-## Dataset Used
+## Team
 
-Historical earthquake dataset from Kaggle:
+| Name | Role |
+|---|---|
+| Desiree Bishnoi | **Product and deployment:** defined the problem, project goals, and data approach; set the roadmap for next steps; deployed and maintains the live Streamlit app |
+| Melissa Perez | **ML pipeline:** built the original 00–09 data and modeling pipeline, repo structure, and evaluation |
+| Deema Awni | **Modeling and backend:** moved the models to XGBoost, built the pipeline runner, and added the Flask API and live USGS data |
+| Parwaan Virk | **Dashboard design:** designed the dashboard layout and the earthquake risk alerts |
+| Mehak Gulati | **Team member** |
 
-https://www.kaggle.com/
+## How it works
 
-(Downloaded programmatically in `00_download_data.py`)
+1. **Data:** [Global Earthquake & Tsunami Risk Assessment Dataset](https://www.kaggle.com/datasets/ahmeduzaki/global-earthquake-tsunami-risk-assessment-dataset) (Kaggle), 2001–2021, downloaded with `kagglehub`.
+2. **Grid:** the Earth is split into 0.5° × 0.5° cells, each tracked month by month.
+3. **Features:** for each cell and month, recent activity (quake counts over 1, 3 and 6 months), magnitude (max, average), depth, and impact (significance, MMI, CDI).
+4. **Labels:** whether a magnitude 7.0+ quake happens in that cell the following month, plus a magnitude class.
+5. **Models:** XGBoost classifiers, trained on a time-based split (train before 2015, test after) so the model never sees the future.
+6. **Dashboard:** Streamlit + Plotly map of predicted risk, with live quakes (magnitude 4.0+) from the [USGS earthquake feed](https://earthquake.usgs.gov/fdsnws/event/1/).
 
-## Real-Time Data Source
+## Results
 
-IRIS SeedLink (real-time seismic data source):
+- The probability model reaches a **ROC-AUC of about 0.70** on the test period (0.5 is random guessing).
+- The model's scores first came out inverted (ROC-AUC 0.30). Spotting and correcting that inversion was a key finding.
+- XGBoost outperformed a Random Forest baseline (about 70% vs. 65% accuracy).
 
-https://ds.iris.edu/ds/nodes/dmc/services/seedlink/
+## Limitations
 
-## Models Used
+- The dataset only covers large quakes (782 events), so months with no activity are missing and the test set is small.
+- Predictions cover only cells with activity in the most recent month of data, so the map currently shows few regions.
+- No fault-line or tectonic-plate data is used yet.
 
-- **Random Forest (Probability Model)** — predicts earthquake occurrence probability (`y_prob`)
-- **Random Forest (Magnitude Classification Model)** — predicts earthquake magnitude class (`y_class`)
-
-
-## How to Run
-
-# 1) Install Dependencies
+## Run it yourself
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
 pip install -r requirements.txt
+# macOS only: XGBoost needs OpenMP
+brew install libomp
 
-## Outputs
+python pipeline/run_all.py      # download data, train models, write predictions
+streamlit run streamlit_app.py  # open the dashboard locally
+```
 
-After running the full pipeline, the following files will be generated:
+## Project structure
 
-- `outputs/predictions_latest_month.csv`
-- `outputs/eval_yprob_report.txt`
-- `outputs/eval_yclass_report.txt`
-- `outputs/eval_yclass_confusion_matrix.txt`
-
-Note: The prediction file may contain only one row if the latest month in the dataset contains only one grid cell-month entry. This is expected behavior and not an error.
-
+```
+pipeline/         00–09: download, preprocess, grid, features, labels, train, predict, evaluate
+streamlit_app.py  live dashboard (deployed)
+outputs/          latest predictions used by the dashboard
+```
