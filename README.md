@@ -8,7 +8,7 @@ QuakeWatch forecasts which regions of the world are at risk of a major earthquak
 
 | Name | Role |
 |---|---|
-| Desiree Bishnoi | **Product and deployment:** defined the problem, project goals, and data approach; set the roadmap for next steps; deployed and maintains the live Streamlit app |
+| Desiree Bishnoi |  **Product, data and deployment:** defined the problem, goals, and data approach; cleaned and structured the source data; trained and compared Logistic Regression, Random Forest, and XGBoost models in the team notebook; deployed and maintains the live Streamlit app |
 | Melissa Perez | **ML pipeline:** built the original 00–09 data and modeling pipeline, repo structure, and evaluation |
 | Deema Awni | **Modeling and backend:** moved the models to XGBoost, built the pipeline runner, and added the Flask API and live USGS data |
 | Parwaan Virk | **Dashboard design:** designed the dashboard layout and the earthquake risk alerts |
