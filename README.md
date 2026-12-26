@@ -54,4 +54,5 @@ streamlit run streamlit_app.py  # open the dashboard locally
 pipeline/         00–09: download, preprocess, grid, features, labels, train, predict, evaluate
 streamlit_app.py  live dashboard (deployed)
 outputs/          latest predictions used by the dashboard
+Earthquake.ipynb — original team notebook (Winter 2026), with each section labeled by author
 ```
